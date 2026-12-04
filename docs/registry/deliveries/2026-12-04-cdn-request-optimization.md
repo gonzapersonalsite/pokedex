@@ -43,5 +43,8 @@ semiestático.
   estables en una segunda corrida sin cambios. `board: tests` 830 comprobaciones,
   `board: documents` 28 comprobaciones, `tests` 361 tests y 0 fallidos.
 
-**Pendiente.** No se desplegó el cambio; la comprobación de las cabeceras queda
-para el primer despliegue autorizado.
+**Pendiente.** El cambio ya está desplegado y sus cabeceras se comprobaron en
+producción con `curl -I`: `/pokemon/1.webp`, `/pokemon/1-256.webp` y
+`/sounds/pokedexOn.mp3` con `public, max-age=31536000, immutable`; `/robots.txt`
+y `/llms.txt` con `public, max-age=120`; `/assets/index-*.js` con un año
+inmutable; y `/` con `public, max-age=0, must-revalidate`.

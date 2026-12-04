@@ -16,3 +16,4 @@ domain pokeapi Los datos de PokeAPI: peticiones, caché y peso
 domain contribution Contrato de contribución, idioma, commits y agentes
 domain verification Puertas, pruebas y su medición
 domain board-and-registry Tablero, registro y documentos
+domain delivery Entrega estática, CDN y políticas de caché

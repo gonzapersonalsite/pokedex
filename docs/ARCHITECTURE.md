@@ -6,7 +6,13 @@ Feature-Sliced Design. Este documento manda sobre la forma del código de
 La puesta en marcha del proyecto está en `README.md`. Cuando se incorpora el
 andamio, el contrato del equipo se recoge en `AGENTS.md`.
 
-**Cada regla dice qué la hace cumplir.** Las que hace cumplir el lint tienen en
+**Cada regla dice qué la hace cumplir.** Las reglas base de Feature-Sliced
+Design y de tests viven en `eslint-fsd-preset.js` (`createFsdConfig`), y
+`eslint.config.js` pertenece al producto para parametrizar excepciones
+(`tsconfigPath`, `extraIgnores`, `extraVitestTests`, `allowNetworkIn`,
+`extraConfigs`) sin parchear el preset: aquí dice que el alias lo declara
+`tsconfig.json` y que el lint no lee dev-dist, lo que escribe el plugin de la
+PWA. Las que hace cumplir el lint tienen en
 `eslint.config.test.ts` el caso más pequeño que las rompe, y ese test falla si
 alguien relaja la regla en `eslint.config.js`. Las reglas de fsd-lint 1.2.1
 no leen las reexportaciones (`export … from`) ni `import.meta.glob`, y
@@ -96,9 +102,11 @@ segmentos que tengan algo:
   **Dentro del slice, con rutas relativas**, por convención: entrar en el
   propio slice por el alias, y más aún por su `<slice>/index.ts`, crea un ciclo
   de imports que el lint no ve. El alias se declara una sola vez, en
-  `tsconfig.json`, y Vite, Vitest y `eslint.config.js` lo leen de ahí. Solo
-  `@/` es el alias: un paquete con scope que empiece como una capa
-  (`@app/tokens`) es un paquete, no la capa `app`.
+  `tsconfig.json`, y Vite, Vitest y el lint lo leen de ahí: el lint, del
+  fichero que nombra la opción `tsconfigPath` de `createFsdConfig` en
+  `eslint.config.js`, y sin seguir su `extends`. Solo `@/` es el alias: un
+  paquete con scope que empiece como una capa (`@app/tokens`) es un paquete,
+  no la capa `app`.
 - **En `model`, `api` y `lib` no hay UI**: ni ficheros `.tsx`, ni imports,
   estáticos o dinámicos, de un segmento `ui`, de estilos, de cualquier entrada
   de `react-dom` o de los runtimes de JSX, ni `createElement`, `cloneElement` o
@@ -109,7 +117,7 @@ segmentos que tengan algo:
   lint ve rutas, no qué exporta cada una. Sus tests sí pueden renderizar.
 - **Un test es un `<fichero>.test.ts` o un `<fichero>.test.tsx`, y está donde
   lo corre Vitest.** Es el único sufijo que el lint lee como test, de una sola
-  lista de `eslint.config.js`, y el único que buscan los proyectos de
+  lista del preset (`TEST_SUFFIXES`), y el único que buscan los proyectos de
   `vite.config.ts`. Con una extensión de código, las que Vitest lee por defecto
   (`.ts`, `.tsx`, `.js`, `.jsx`, `.mts`, `.cts`, `.mjs` y `.cjs`), son errores
   de `tests/no-stray-file` (`eslint-tests.js`) un `.spec` y un `.stories`, que
@@ -118,15 +126,16 @@ segmentos que tengan algo:
   `tooling/**/*.test.ts` y `eslint.config.test.ts`); con otra extensión
   (`<fichero>.spec.json`, `<Componente>.stories.mdx`) no son código y el lint
   no los lee. Dónde busca Vitest está escrito dos veces: en los proyectos de
-  `vite.config.ts` y, para el lint, en `VITEST_TESTS` de `eslint.config.js`.
-  `eslint.config.test.ts` lee esos proyectos en el `vite.config.ts` real y
-  comprueba, en rutas representativas, que Vitest corre un fichero justo
-  cuando el lint lo lee como test, con una ruta de test para cada sitio donde
-  busca: un proyecto nuevo se declara en `vite.config.ts` y, en el mismo
-  cambio, su `include` en `VITEST_TESTS` y una ruta suya entre las
-  representativas. Que vaya al lado de lo que prueba es convención. Las reglas
-  de imports de Feature-Sliced Design no se aplican a los tests: un test puede
-  entrar en el slice que prueba.
+  `vite.config.ts` y, para el lint, en la lista `DEFAULT_VITEST_TESTS` del
+  preset, que `eslint.config.js` amplía con `extraVitestTests`, una opción de
+  `createFsdConfig`. `eslint.config.test.ts` lee esos proyectos en el
+  `vite.config.ts` real y comprueba, en rutas representativas, que Vitest
+  corre un fichero justo cuando el lint lo lee como test, con una ruta de test
+  para cada sitio donde busca: un proyecto nuevo se declara en
+  `vite.config.ts` y, en el mismo cambio, su `include` en `extraVitestTests` y
+  una ruta suya entre las representativas. Que vaya al lado de lo que prueba
+  es convención. Las reglas de imports de Feature-Sliced Design no se aplican
+  a los tests: un test puede entrar en el slice que prueba.
 - **Todo test corre y comprueba algo.** `.skip`, `.todo`, `skipIf` y `runIf`
   son errores de `no-restricted-properties` en los tests. `tests/no-skip-option`
   lee el objeto literal que va de segundo argumento de `it`, `test`, `describe`

@@ -110,8 +110,9 @@ export default defineConfig({
     globals: true,
     expect: { requireAssertions: true },
     allowOnly: false,
-    // A test is a .test.ts or .test.tsx file, the one suffix the lint reads as a test, and eslint.config.js
-    // refuses one that no include here takes: a new include goes into its VITEST_TESTS too.
+    // A test is a .test.ts or .test.tsx file, the one suffix the lint reads as a test, and the lint refuses
+    // one that no include here takes: a new include goes to the lint too, as extraVitestTests of
+    // createFsdConfig in eslint.config.js.
     projects: [
       {
         extends: true,

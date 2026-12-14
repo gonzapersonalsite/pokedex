@@ -1,7 +1,7 @@
 # Notas de desarrollo (índice)
 
 GENERADO por tools/board desde `docs/registry/deliveries/` y `docs/registry/lessons/`. No editar a mano: se reescribe.
-board-fingerprint:a52ae910cbfbb96e — su contenido cambió por última vez el 2026-12-04.
+board-fingerprint:ca778f8facd0f298 — su contenido cambió por última vez el 2026-12-14.
 
 Cada entrega es un fichero `docs/registry/deliveries/<fecha>-<tema>.md` con lo que se hizo, cómo se
 verificó y qué costó; cada lección es un fichero `docs/registry/lessons/<identidad>.md` y se cita como
@@ -9,8 +9,9 @@ verificó y qué costó; cada lección es un fichero `docs/registry/lessons/<ide
 entregas dicen cómo llegó a estar así. Aquí van las más recientes de cada clase; todas,
 mes a mes, en su índice del mes.
 
-## Entregas (23; aquí las 20 más recientes)
+## Entregas (24; aquí las 20 más recientes)
 
+- 2026-12-14 `#2026-12-14-scaffold-upgrade-to-0-9-0` Actualización a agentic-scaffold 0.9.0, con el lint sobre el preset de la plantilla y la 404 como opción del plugin
 - 2026-12-04 `#2026-12-04-cdn-request-optimization` Se reducen las solicitudes CDN evitables de la Pokédex
 - 2026-11-26 `#2026-11-26-scaffold-out-of-github-language-statistics` El andamio sale de las estadísticas de lenguaje de GitHub
 - 2026-11-24 `#2026-11-24-design-guide-aligned-with-code-and-template` La guía de diseño, alineada con el código, con la plantilla y con el registro
@@ -30,7 +31,6 @@ mes a mes, en su índice del mes.
 - 2026-10-23 `#2026-10-23-favorites-reuse-details-and-audio-cleanup` Reutilizar los detalles en favoritos y retirar el sondeo de audio
 - 2026-10-23 `#2026-10-23-pwa-offline-media-and-hashed-asset-cache` Medios locales offline y caché inmutable de los assets de pokedex
 - 2026-10-20 `#2026-10-20-startup-loading-indicator` Indicador accesible de carga inicial en index.html desde react-fsd-template
-- 2026-10-19 `#2026-10-19-return-to-top-link` Enlace para volver arriba en la lista de la Pokédex
 
 ## Lecciones (7; aquí las 7 más recientes)
 
@@ -44,7 +44,7 @@ mes a mes, en su índice del mes.
 
 ## Por mes (4 índices)
 
-- `docs/registry/index/notes-2026-12.md` — 2026-12: 1 entregas, 0 lecciones
+- `docs/registry/index/notes-2026-12.md` — 2026-12: 2 entregas, 0 lecciones
 - `docs/registry/index/notes-2026-11.md` — 2026-11: 12 entregas, 0 lecciones
 - `docs/registry/index/notes-2026-10.md` — 2026-10: 10 entregas, 0 lecciones
 - `docs/registry/index/notes-2026-09.md` — 2026-09: 0 entregas, 7 lecciones

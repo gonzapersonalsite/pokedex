@@ -1,10 +1,13 @@
 // @vitest-environment node
 import { lstatSync, mkdtempSync, readFileSync, rmdirSync, symlinkSync, unlinkSync } from 'node:fs'
+import { rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join, posix } from 'node:path'
+import { join, posix, sep } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { ESLint, type Linter } from 'eslint'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { TestProjectConfiguration } from 'vitest/config'
+import { createFsdConfig, type FsdConfigOptions } from './eslint-fsd-preset.js'
 import viteConfig from './vite.config.ts'
 
 // Each architecture rule of eslint.config.js, seen firing on the smallest file
@@ -952,7 +955,7 @@ describe('every test is where Vitest runs it', () => {
     const stray = messages.find((message) => message.ruleId === 'tests/no-stray-file')
 
     expect(stray?.message).toContain('a project for it in vite.config.ts')
-    expect(stray?.message).toContain('VITEST_TESTS of eslint.config.js')
+    expect(stray?.message).toContain('eslint.config.js declares to the lint (extraVitestTests of createFsdConfig)')
   })
 
   it("holds the rules of the layers over a story, which fsd-lint's default list would take for a test", async () => {
@@ -1025,5 +1028,139 @@ describe('exceptions live in the configuration', () => {
     const manifest = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
 
     expect(manifest.scripts.lint).toContain('--max-warnings=0')
+  })
+})
+
+// The options of the preset, seen in a project of this test's own: a temporary folder with the tsconfig files
+// each case writes, so that none depends on how the product names or writes its own. baseUrl places the project
+// there, as the import.meta.url of an eslint.config.js at its root would.
+describe('createFsdConfig preset options', () => {
+  let project: string
+  let baseUrl: URL
+
+  beforeAll(async () => {
+    project = mkdtempSync(join(tmpdir(), 'fsd-preset-'))
+    baseUrl = pathToFileURL(join(project, 'eslint.config.js'))
+    // The tsconfig the preset reads when tsconfigPath names no other.
+    await writeFile(join(project, 'tsconfig.app.json'), '{ "compilerOptions": { "paths": { "@/*": ["./src/*"] } } }\n')
+  })
+
+  afterAll(async () => {
+    await rm(project, { recursive: true, force: true })
+  })
+
+  // The lint of that project with these options, and with the preset's own value for every other.
+  const lintWith = (options: FsdConfigOptions = {}): ESLint =>
+    new ESLint({ cwd: project, overrideConfigFile: true, overrideConfig: createFsdConfig({ baseUrl, ...options }) })
+
+  async function rulesBrokenIn(lintOfProject: ESLint, path: string, code: string): Promise<string[]> {
+    const [result] = await lintOfProject.lintText(code, { filePath: path })
+    return result.messages.filter((message) => message.severity === 2).map(ruleOf)
+  }
+
+  // A file of that project as a message of the preset names it: whole, and with '/' on every system.
+  const inProject = (name: string): string => `${project.split(sep).join('/')}/${name}`
+
+  // Each option next to the same lint without it: the option, and nothing else, makes the difference.
+  it('ignores a folder of extraIgnores, besides the ones the preset ignores', async () => {
+    const withOption = lintWith({ extraIgnores: ['dev-dist'] })
+
+    expect(await lintWith().isPathIgnored('dev-dist/generated.ts')).toBe(false)
+    expect(await withOption.isPathIgnored('dev-dist/generated.ts')).toBe(true)
+    expect(await withOption.isPathIgnored('dist/generated.ts')).toBe(true)
+    expect(await withOption.isPathIgnored('src/app/main.ts')).toBe(false)
+  })
+
+  it('reads a test in a folder of extraVitestTests as one Vitest runs, besides the ones the preset reads', async () => {
+    const test = "import { expect, it } from 'vitest'\nit('ok', () => expect(1).toBe(1))\n"
+    const withOption = lintWith({ extraVitestTests: ['scripts/**/*.test.ts'] })
+
+    expect(await rulesBrokenIn(lintWith(), 'scripts/check.test.ts', test)).toEqual(['tests/no-stray-file'])
+    expect(await rulesBrokenIn(withOption, 'scripts/check.test.ts', test)).toEqual([])
+    expect(await rulesBrokenIn(withOption, 'other/check.test.ts', test)).toEqual(['tests/no-stray-file'])
+    expect(await rulesBrokenIn(withOption, 'src/entities/task/model/task.test.ts', test)).toEqual([])
+  })
+
+  it('lets the code of allowNetworkIn reach the network, besides src/shared/api, and no other', async () => {
+    const request = "export const load = () => fetch('/sync')\n"
+    const withOption = lintWith({ allowNetworkIn: ['src/shared/workers/**'] })
+
+    expect(await rulesBrokenIn(lintWith(), 'src/shared/workers/sync.ts', request)).toEqual(['no-restricted-globals'])
+    expect(await rulesBrokenIn(withOption, 'src/shared/workers/sync.ts', request)).toEqual([])
+    expect(await rulesBrokenIn(withOption, 'src/shared/api/transport.ts', request)).toEqual([])
+    expect(await rulesBrokenIn(withOption, 'src/entities/task/api/load.ts', request)).toEqual(['no-restricted-globals'])
+  })
+
+  it('puts the blocks of extraConfigs after its own, to add a rule or to decide an exception to one', async () => {
+    const withOption = lintWith({
+      extraConfigs: [
+        { files: ['src/shared/lib/log.ts'], rules: { 'no-console': 'error' } },
+        { files: ['src/shared/api/schema.ts'], rules: { '@typescript-eslint/no-explicit-any': 'off' } },
+      ],
+    })
+
+    expect(await rulesBrokenIn(lintWith(), 'src/shared/lib/log.ts', 'console.log(1)\n')).toEqual([])
+    expect(await rulesBrokenIn(withOption, 'src/shared/lib/log.ts', 'console.log(1)\n')).toEqual(['no-console'])
+    expect(await rulesBrokenIn(lintWith(), 'src/shared/api/schema.ts', 'export type Body = any\n')).toEqual([
+      '@typescript-eslint/no-explicit-any',
+    ])
+    expect(await rulesBrokenIn(withOption, 'src/shared/api/schema.ts', 'export type Body = any\n')).toEqual([])
+  })
+
+  // '~/' reaches src/ only when the alias was read from the tsconfig named, and not from tsconfig.app.json,
+  // and the file falls in a layer only when baseUrl placed src/ in this project.
+  it.each([
+    ['strict JSON', 'tsconfig.strict.json', '{ "compilerOptions": { "paths": { "~/*": ["./src/*"] } } }\n'],
+    [
+      'TypeScript accepts it, with a byte order mark, comments and trailing commas',
+      'tsconfig.jsonc.json',
+      '\uFEFF{\n  /* Bundler mode */\n  "compilerOptions": {\n    // The alias of src/.\n    "paths": {\n      "~/*": ["./src/*"],\n    },\n  },\n}\n',
+    ],
+  ])('reads the alias of src/ from the tsconfig that tsconfigPath names, written as %s', async (_case, name, text) => {
+    await writeFile(join(project, name), text)
+    const code =
+      "import { AddTaskForm } from '~/features/add-task'\nexport { RenameForm } from '~/features/rename-task'\nexport const form = AddTaskForm\n"
+
+    expect(await rulesBrokenIn(lintWith({ tsconfigPath: name }), 'src/entities/task/model/rank.ts', code)).toEqual(
+      expect.arrayContaining(['fsd/forbidden-imports', 'fsd-gaps/boundaries']),
+    )
+  })
+
+  it('refuses a tsconfigPath that is not a path relative to baseUrl', () => {
+    // An absolute Windows path, which a URL reads as one of another scheme, the drive.
+    const withAbsolutePath = () => createFsdConfig({ baseUrl, tsconfigPath: 'C:\\project\\tsconfig.json' })
+
+    expect(withAbsolutePath).toThrow('tsconfigPath ("C:\\project\\tsconfig.json") must be a path relative to baseUrl')
+  })
+
+  it('names the file and the option when no tsconfig is where tsconfigPath says', () => {
+    const withMissingFile = () => createFsdConfig({ baseUrl, tsconfigPath: 'tsconfig.missing.json' })
+
+    expect(withMissingFile).toThrow(inProject('tsconfig.missing.json'))
+    expect(withMissingFile).toThrow('tsconfigPath')
+  })
+
+  it('reports a tsconfig that TypeScript cannot parse with the diagnostic of TypeScript', async () => {
+    // A comma is missing after "strict": true.
+    const text = '{\n  "compilerOptions": {\n    "strict": true\n    "paths": { "@/*": ["./src/*"] }\n  }\n}\n'
+    await writeFile(join(project, 'tsconfig.broken.json'), text)
+    const withBrokenFile = () => createFsdConfig({ baseUrl, tsconfigPath: 'tsconfig.broken.json' })
+
+    // As tsc prints it: the file, the line and the column, the code and the message. The file is whole, where
+    // tsc would shorten it to the folder the lint runs from.
+    expect(withBrokenFile).toThrow(`cannot read tsconfig.broken.json: ${inProject('tsconfig.broken.json')}(`)
+    expect(withBrokenFile).toThrow(/tsconfig\.broken\.json\(\d+,\d+\): error TS\d+: /)
+  })
+
+  it.each([
+    ['no compilerOptions', '{ "files": [] }\n'],
+    ['no paths', '{ "compilerOptions": { "types": ["node"] } }\n'],
+    ['paths to other folders only', '{ "compilerOptions": { "paths": { "@lib/*": ["./lib/*"] } } }\n'],
+    // tsconfig.app.json declares it, and the extends of the file named is not followed.
+    ['the alias only in the file it extends', '{ "extends": "./tsconfig.app.json" }\n'],
+  ])('asks for the alias to ./src/* of a tsconfig with %s', async (_case, text) => {
+    await writeFile(join(project, 'tsconfig.no-alias.json'), text)
+
+    expect(() => createFsdConfig({ baseUrl, tsconfigPath: 'tsconfig.no-alias.json' })).toThrow(/compilerOptions\.paths/)
   })
 })

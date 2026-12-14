@@ -5,13 +5,14 @@ import { VitePWA } from 'vite-plugin-pwa'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { agentFilesPlugin } from './tooling/agent-files/vitePlugin.ts'
+import { buildNotFoundPage } from './tooling/hosting/notFoundPage.ts'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 export default defineConfig({
   plugins: [
     react(),
-    agentFilesPlugin(),
+    agentFilesPlugin({ extraAssets: ({ indexHtml }) => [buildNotFoundPage(indexHtml)] }),
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',

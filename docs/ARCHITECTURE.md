@@ -203,11 +203,16 @@ lint solo impide que una capa use lo que tiene encima.
   por su ruta, con su tipo, su tamaño y su texto alternativo; el plugin
   cableado en `vite.config.ts` reescribe en el build el título, la descripción
   y las direcciones absolutas de la vista previa social de `index.html`, y
-  emite 404.html (con `<meta name="robots" content="noindex" />`), llms.txt, robots.txt y sitemap.xml (el servidor de desarrollo sirve
-  los mismos ficheros por middleware). Los tests de `tooling/agent-files`
-  cruzan cada valor con el fichero real —el tipo y el tamaño declarados de la
-  portada incluidos— y comprueban que el plugin sigue cableado en la
-  configuración real: quitarlo de `vite.config.ts` los deja en rojo.
+  emite llms.txt, robots.txt y sitemap.xml (el servidor de desarrollo sirve
+  los mismos ficheros por middleware). El 404.html (con
+  `<meta name="robots" content="noindex" />`) es del producto:
+  `tooling/hosting/notFoundPage.ts` lo saca del shell ya escrito, y
+  `vite.config.ts` se lo pasa al plugin como opción (`extraAssets`), sin
+  editar las piezas de `tooling/agent-files`. Los tests de
+  `tooling/agent-files` y de `tooling/hosting` cruzan cada valor con el
+  fichero real —el tipo y el tamaño declarados de la portada incluidos— y
+  comprueban que el plugin y esa opción siguen cableados en la configuración
+  real: quitarlos de `vite.config.ts` los deja en rojo.
 - **La portada se edita en su fuente.** `public/og-cover.png` se renderiza
   desde `tooling/og-cover.html`; una portada nueva se re-renderiza y actualiza
   sus metadatos y sus tests en el mismo cambio.

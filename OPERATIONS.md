@@ -81,4 +81,4 @@ This software is **proprietary** and is provided for **evaluation purposes only*
 ---
 
 **Developed by Gonzalo Martínez García**  
-*Full Stack Developer | Software Engineering & Innovation*
+*Full Stack Developer*

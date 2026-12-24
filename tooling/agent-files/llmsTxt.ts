@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { absoluteUrl, DOCUMENTS, REPOSITORY_URL, SITE_DESCRIPTION, SITE_NAME } from './site.ts'
 
 const ROOT = join(import.meta.dirname, '..', '..')
+const PORTFOLIO_URL = 'https://mi-portafolio-gonzalo.vercel.app/'
 
 // A document of this repository as GitHub shows it on the default branch.
 const repositoryDocumentUrl = (path: string): string => `${REPOSITORY_URL}/blob/main/${path}`
@@ -18,15 +19,19 @@ export const buildLlmsTxt = (): string => {
     '',
     `> ${SITE_DESCRIPTION}`,
     '',
-    'La aplicación dibuja sus vistas en el navegador con JavaScript, así que su HTML no tiene contenido legible: los enlaces de abajo la describen.',
+    'The app is a single-page application: its views are drawn in the browser with JavaScript, so their HTML holds no readable content. The links below describe it.',
     '',
     '## App',
     '',
-    `- [Demo en vivo](${absoluteUrl('/')})`,
+    `- [Live demo](${absoluteUrl('/')})`,
     '',
     '## Docs',
     '',
     ...documents,
+    '',
+    '## Optional',
+    '',
+    `- [Author's portfolio](${PORTFOLIO_URL}): Gonzalo Martínez García, Full Stack Developer.`,
     '',
   ].join('\n')
 }

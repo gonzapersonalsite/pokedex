@@ -82,4 +82,4 @@ Este software es **propietario** y se proporciona **exclusivamente para fines de
 ---
 
 **Desarrollado por Gonzalo Martínez García**  
-*Full Stack Developer | Software Engineering & Innovation*
+*Desarrollador Full Stack*

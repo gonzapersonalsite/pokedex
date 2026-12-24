@@ -59,6 +59,22 @@ describe('buildAgentFiles', () => {
     expect(llms).toContain(`](${absoluteUrl('/')})`)
   })
 
+  it('does_write_its_own_sentences_in_the_language_of_site_ts_when_llms_txt_is_built', () => {
+    const llms = sourceOf('/llms.txt')
+
+    expect(llms).toContain(`- [Live demo](${absoluteUrl('/')})`)
+    expect(llms).toContain('The links below describe it.')
+  })
+
+  it('does_credit_the_author_and_link_the_portfolio_when_llms_txt_is_built', () => {
+    const llms = sourceOf('/llms.txt')
+
+    expect(llms).toContain(
+      "- [Author's portfolio](https://mi-portafolio-gonzalo.vercel.app/): Gonzalo Martínez García, Full Stack Developer.",
+    )
+    expect(llms).not.toMatch(/junior/i)
+  })
+
   it('does_link_only_documents_of_this_repository_that_exist_when_llms_txt_names_them', () => {
     const llms = sourceOf('/llms.txt')
 

@@ -1,7 +1,7 @@
 # Notas de desarrollo (índice)
 
 GENERADO por tools/board desde `docs/registry/deliveries/` y `docs/registry/lessons/`. No editar a mano: se reescribe.
-board-fingerprint:4b8961e89e4054d2 — su contenido cambió por última vez el 2026-12-29.
+board-fingerprint:0fd7f0fc863f704e — su contenido cambió por última vez el 2026-12-29.
 
 Cada entrega es un fichero `docs/registry/deliveries/<fecha>-<tema>.md` con lo que se hizo, cómo se
 verificó y qué costó; cada lección es un fichero `docs/registry/lessons/<identidad>.md` y se cita como
@@ -9,9 +9,10 @@ verificó y qué costó; cada lección es un fichero `docs/registry/lessons/<ide
 entregas dicen cómo llegó a estar así. Aquí van las más recientes de cada clase; todas,
 mes a mes, en su índice del mes.
 
-## Entregas (27; aquí las 20 más recientes)
+## Entregas (28; aquí las 20 más recientes)
 
 - 2026-12-29 `#2026-12-29-google-search-console-verification-tag` La página lleva la etiqueta con la que Google Search Console verifica el sitio
+- 2026-12-29 `#2026-12-29-typecheck-covers-tooling-and-configuration` La puerta typecheck comprueba también tooling y la configuración
 - 2026-12-24 `#2026-12-24-llms-txt-in-english-with-its-author` llms.txt habla en un solo idioma y nombra a su autor, y los documentos firman con una sola etiqueta
 - 2026-12-14 `#2026-12-14-node-types-aligned-with-the-node-24-runtime` Los tipos de Node vuelven a los del Node 24 que ejecuta el proyecto
 - 2026-12-14 `#2026-12-14-scaffold-upgrade-to-0-9-0` Actualización a agentic-scaffold 0.9.0, con el lint sobre el preset de la plantilla y la 404 como opción del plugin
@@ -30,7 +31,6 @@ mes a mes, en su índice del mes.
 - 2026-11-11 `#2026-11-11-scaffold-upgrade-to-0-4-0` Actualización a agentic-scaffold 0.4.0, con el tablero como página
 - 2026-10-30 `#2026-10-30-dependency-refresh` Actualización de dependencias y alineación del toolchain de pnpm
 - 2026-10-24 `#2026-10-24-credits-and-legal-footer` Créditos y aviso legal alcanzables desde la lista infinita
-- 2026-10-24 `#2026-10-24-specific-security-exceptions` Reconciliación de la precedencia con la autoridad del dueño
 
 ## Lecciones (7; aquí las 7 más recientes)
 
@@ -44,7 +44,7 @@ mes a mes, en su índice del mes.
 
 ## Por mes (4 índices)
 
-- `docs/registry/index/notes-2026-12.md` — 2026-12: 5 entregas, 0 lecciones
+- `docs/registry/index/notes-2026-12.md` — 2026-12: 6 entregas, 0 lecciones
 - `docs/registry/index/notes-2026-11.md` — 2026-11: 12 entregas, 0 lecciones
 - `docs/registry/index/notes-2026-10.md` — 2026-10: 10 entregas, 0 lecciones
 - `docs/registry/index/notes-2026-09.md` — 2026-09: 0 entregas, 7 lecciones

@@ -1,15 +1,12 @@
 {
+  // The code that runs in Node. Its tests import product code, so it starts from the options of src/, its alias
+  // included. A TypeScript file outside src/ is type-checked only if it is included here.
+  "extends": "./tsconfig.app.json",
   "compilerOptions": {
-    "target": "ES2022",
-    "lib": ["ESNext"],
-    "module": "ESNext",
-    "skipLibCheck": true,
-    "moduleResolution": "Node",
-    "noEmit": true,
-    "strict": true,
-    "forceConsistentCasingInFileNames": true,
-    "types": ["node"],
-    "allowSyntheticDefaultImports": true
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["node"]
   },
-  "include": ["vite.config.ts"]
+  "include": ["tooling", "vite.config.ts", "eslint.config.test.ts"]
 }

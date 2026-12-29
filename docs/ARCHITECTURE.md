@@ -10,9 +10,8 @@ andamio, el contrato del equipo se recoge en `AGENTS.md`.
 Design y de tests viven en `eslint-fsd-preset.js` (`createFsdConfig`), y
 `eslint.config.js` pertenece al producto para parametrizar excepciones
 (`tsconfigPath`, `extraIgnores`, `extraVitestTests`, `allowNetworkIn`,
-`extraConfigs`) sin parchear el preset: aquí dice que el alias lo declara
-`tsconfig.json` y que el lint no lee dev-dist, lo que escribe el plugin de la
-PWA. Las que hace cumplir el lint tienen en
+`extraConfigs`) sin parchear el preset: aquí dice que el lint no lee dev-dist,
+lo que escribe el plugin de la PWA. Las que hace cumplir el lint tienen en
 `eslint.config.test.ts` el caso más pequeño que las rompe, y ese test falla si
 alguien relaja la regla en `eslint.config.js`. Las reglas de fsd-lint 1.2.1
 no leen las reexportaciones (`export … from`) ni `import.meta.glob`, y
@@ -101,12 +100,13 @@ segmentos que tengan algo:
   `fsd/no-relative-imports` y, en una reexportación, `fsd-gaps/boundaries`.
   **Dentro del slice, con rutas relativas**, por convención: entrar en el
   propio slice por el alias, y más aún por su `<slice>/index.ts`, crea un ciclo
-  de imports que el lint no ve. El alias se declara una sola vez, en
-  `tsconfig.json`, y Vite, Vitest y el lint lo leen de ahí: el lint, del
-  fichero que nombra la opción `tsconfigPath` de `createFsdConfig` en
-  `eslint.config.js`, y sin seguir su `extends`. Solo `@/` es el alias: un
-  paquete con scope que empiece como una capa (`@app/tokens`) es un paquete,
-  no la capa `app`.
+  de imports que el lint no ve. El alias lo declara `tsconfig.app.json` para
+  TypeScript y para el lint, que lee ese fichero mientras la opción
+  `tsconfigPath` de `createFsdConfig` no nombre otro, y sin seguir su
+  `extends`. Vite y Vitest tienen el suyo en `vite.config.ts`
+  (`resolve.alias`), así que cambiarlo es cambiarlo en los dos sitios. Solo
+  `@/` es el alias: un paquete con scope que empiece como una capa
+  (`@app/tokens`) es un paquete, no la capa `app`.
 - **En `model`, `api` y `lib` no hay UI**: ni ficheros `.tsx`, ni imports,
   estáticos o dinámicos, de un segmento `ui`, de estilos, de cualquier entrada
   de `react-dom` o de los runtimes de JSX, ni `createElement`, `cloneElement` o

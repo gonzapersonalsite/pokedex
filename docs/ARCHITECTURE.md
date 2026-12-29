@@ -225,6 +225,14 @@ lint solo impide que una capa use lo que tiene encima.
 - **La portada se edita en su fuente.** `public/og-cover.png` se renderiza
   desde `tooling/og-cover.html`; una portada nueva se re-renderiza y actualiza
   sus metadatos y sus tests en el mismo cambio.
+- **El sitio se verifica en Google Search Console con una etiqueta de
+  `index.html`, `google-site-verification`, y quitarla pierde la
+  verificación.** Google la lee en el `<head>` del HTML servido, sin ejecutar
+  la aplicación, y la vuelve a buscar de vez en cuando; su valor es público. La
+  alternativa de subir un fichero HTML de Google a la raíz no se usa, porque la
+  precaché de la PWA lo metería en cada instalación.
+  `tooling/hosting/siteVerification.test.ts` compila la aplicación y falla si
+  la etiqueta no está en el `<head>` de la página que sale.
 
 ## Nombres
 
